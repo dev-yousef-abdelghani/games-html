@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Memory Cards — Games HTML</title><link rel="stylesheet" href="../style.css"></head>
+<body><div class="wrap"><a class="back" href="../index.html">← All games</a>
+<header><span class="badge">GAMES HTML</span><h1>🧠 Memory Cards</h1><p class="sub">Flip the cards and match all the pairs in as few moves as you can.</p></header>
+<div class="panel"><div class="memory" id="grid"></div>
+<div class="out" id="status" style="text-align:center">Moves: 0</div>
+<div class="controls"><button id="restart">Restart</button></div></div>
+<footer>⭐ Built by <a href="https://github.com/dev-yousef-abdelghani">Yousef AbdElghani</a> ⭐</footer>
+</div><script>const icons=['🍎','🚀','🎨','⚽','🎵','🌙','🔥','💎'];let first=null,lock=false,moves=0,matched=0;
+const grid=document.getElementById('grid'),status=document.getElementById('status');
+function start(){first=null;lock=false;moves=0;matched=0;status.textContent='Moves: 0';grid.innerHTML='';
+[...icons,...icons].sort(()=>Math.random()-.5).forEach(icon=>{const b=document.createElement('button');b.className='mcard';b.textContent='❔';b.dataset.icon=icon;
+b.onclick=()=>flip(b);grid.appendChild(b)})}
+function flip(b){if(lock||b.classList.contains('open'))return;b.classList.add('open');b.textContent=b.dataset.icon;
+if(!first){first=b;return}moves++;
+if(first.dataset.icon===b.dataset.icon){matched++;first=null;
+status.textContent=matched===icons.length?'🎉 You won in '+moves+' moves!':'Moves: '+moves}
+else{lock=true;const a=first;first=null;setTimeout(()=>{a.classList.remove('open');b.classList.remove('open');a.textContent='❔';b.textContent='❔';lock=false;status.textContent='Moves: '+moves},700)}}
+document.getElementById('restart').onclick=start;start();</script></body></html>
