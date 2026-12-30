@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reaction Test — Games HTML</title><link rel="stylesheet" href="../style.css"></head>
+<body><div class="wrap"><a class="back" href="../index.html">← All games</a>
+<header><span class="badge">GAMES HTML</span><h1>⚡ Reaction Test</h1><p class="sub">Wait for green, then tap as fast as you can.</p></header>
+<div class="panel"><button id="box" style="height:220px;font-size:1.4rem">Tap to start</button>
+<div class="out" id="status" style="text-align:center">How fast are you?</div></div>
+<footer>⭐ Built by <a href="https://github.com/dev-yousef-abdelghani">Yousef AbdElghani</a> ⭐</footer>
+</div><script>const box=document.getElementById('box'),status=document.getElementById('status');let state='idle',start=0,timer;
+box.onclick=()=>{
+if(state==='idle'||state==='done'){state='waiting';box.textContent='Wait for green...';box.style.background='linear-gradient(90deg,#b91c1c,#ef4444)';
+timer=setTimeout(()=>{state='ready';start=performance.now();box.textContent='TAP!';box.style.background='linear-gradient(90deg,#15803d,#22c55e)'},1200+Math.random()*2500)}
+else if(state==='waiting'){clearTimeout(timer);state='idle';box.textContent='Too soon! Tap to retry';box.style.background=''}
+else if(state==='ready'){const ms=Math.round(performance.now()-start);state='done';box.textContent=ms+' ms';box.style.background='';
+status.textContent=ms<250?'⚡ Lightning fast!':ms<400?'🔥 Great reaction!':'💪 Keep practicing! Tap to retry'}};</script></body></html>
