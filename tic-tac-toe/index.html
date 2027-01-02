@@ -1,17 +1,109 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tic Tac Toe — Games HTML</title><link rel="stylesheet" href="../style.css"></head>
+<title>Tic Tac Toe — Games HTML</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>✕</text></svg>">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0d10;color:#edf2f4;min-height:100vh;padding:28px 16px 44px}
+.wrap{max-width:500px;margin:0 auto}
+.back{color:#7dd3fc;text-decoration:none;font-weight:600}
+header{text-align:center;margin:20px 0 18px}
+.badge{display:inline-block;letter-spacing:.35em;font-size:.66rem;font-weight:700;color:#bae6fd;border:1px solid rgba(125,211,252,.35);padding:6px 14px 6px 18px;border-radius:999px}
+h1{font-size:2.5rem;font-weight:800;margin:12px 0 6px}
+.sub{color:#94a7b1}
+.modes,.levels{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.modes button,.levels button{padding:9px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#a9bcc5;font-weight:600;cursor:pointer}
+.modes button.active,.levels button.active{background:#0ea5e9;border-color:#0ea5e9;color:#04121c}
+.score{display:flex;gap:10px;max-width:380px;margin:16px auto}
+.score div{flex:1;text-align:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:10px}
+.score span{display:block;font-size:.68rem;letter-spacing:.18em;color:#7dd3fc;font-weight:700}
+.score b{font-size:1.4rem}
+.board-wrap{position:relative;max-width:380px;margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{aspect-ratio:1;border:none;border-radius:18px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);font-size:2.7rem;font-weight:800;cursor:pointer;transition:.15s}
+.cell:empty:hover{background:rgba(14,165,233,.16)}
+.cell.x{color:#38bdf8}.cell.o{color:#fb7185}
+.cell.win{background:rgba(52,211,153,.2);border-color:#34d399}
+#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#line line{stroke:#34d399;stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(52,211,153,.8))}
+#status{text-align:center;font-size:1.1rem;font-weight:700;margin:18px 0 14px;min-height:1.4em}
+.controls{display:flex;gap:10px;max-width:380px;margin:0 auto}
+.controls button{flex:1;padding:13px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#edf2f4;font-weight:700;cursor:pointer}
+.controls button.primary{background:#0ea5e9;border-color:#0ea5e9;color:#04121c}
+footer{text-align:center;margin-top:24px;color:#71848f;font-size:.9rem}
+footer a{color:#7dd3fc;text-decoration:none;font-weight:600}
+</style></head>
 <body><div class="wrap"><a class="back" href="../index.html">← All games</a>
-<header><span class="badge">GAMES HTML</span><h1>❌ Tic Tac Toe</h1><p class="sub">Play against a friend on the same device. X goes first.</p></header>
-<div class="panel"><div class="board" id="board"></div>
-<div class="out" id="status" style="text-align:center">Turn: X</div>
-<div class="controls"><button id="restart">Restart</button></div></div>
-<footer>⭐ Built by <a href="https://github.com/dev-yousef-abdelghani">Yousef AbdElghani</a> ⭐</footer>
-</div><script>let cells=Array(9).fill(''),turn='X',over=false;const board=document.getElementById('board'),status=document.getElementById('status');
+<header><span class="badge">GAMES HTML</span><h1>Tic Tac Toe</h1>
+<p class="sub">You are X. Get three in a row to win the round.</p></header>
+<div class="modes"><button data-mode="cpu" class="active">Vs Computer</button><button data-mode="friend">2 Players</button></div>
+<div class="levels" id="levels"><button data-level="easy">Easy</button><button data-level="medium" class="active">Medium</button><button data-level="hard">Hard</button></div>
+<div class="score"><div><span>X</span><b id="sx">0</b></div><div><span>DRAWS</span><b id="sd">0</b></div><div><span>O</span><b id="so">0</b></div></div>
+<div class="board-wrap"><div class="board" id="board"></div><svg id="line" viewBox="0 0 380 380"></svg></div>
+<div id="status">Your turn</div>
+<div class="controls"><button id="next" class="primary">Next Round</button><button id="reset">Reset Score</button></div>
+<footer>Built by <a href="https://github.com/dev-yousef-abdelghani">Yousef AbdElghani</a></footer>
+</div><script>
+const board=document.getElementById('board'),status=document.getElementById('status'),line=document.getElementById('line');
 const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-function render(){board.innerHTML='';cells.forEach((c,i)=>{const b=document.createElement('button');b.className='cell';b.textContent=c;b.style.color=c==='X'?'#f6d365':'#f5d0fe';b.onclick=()=>play(i);board.appendChild(b)})}
-function play(i){if(over||cells[i])return;cells[i]=turn;
-if(wins.some(w=>w.every(j=>cells[j]===turn))){over=true;status.textContent='🎉 '+turn+' wins!'}
-else if(cells.every(Boolean)){over=true;status.textContent='🤝 Draw!'}
-else{turn=turn==='X'?'O':'X';status.textContent='Turn: '+turn}render()}
-document.getElementById('restart').onclick=()=>{cells=Array(9).fill('');turn='X';over=false;status.textContent='Turn: X';render()};render();</script></body></html>
+let cells,turn,over,mode='cpu',level='medium',starter='X';
+let score={X:0,O:0,D:0};
+function winner(b){for(const w of wins){if(b[w[0]]&&b[w[0]]===b[w[1]]&&b[w[1]]===b[w[2]])return{who:b[w[0]],w}}return b.every(Boolean)?{who:'D'}:null}
+function empty(b){return b.map((c,i)=>c?'':i).filter(i=>i!=='')}
+function minimax(b,isMax){const r=winner(b);if(r)return r.who==='O'?10:r.who==='X'?-10:0;
+let best=isMax?-99:99;for(const i of empty(b)){b[i]=isMax?'O':'X';const s=minimax(b,!isMax);b[i]='';
+best=isMax?Math.max(best,s):Math.min(best,s)}return best}
+function bestMove(){let best=-99,moves=[];for(const i of empty(cells)){cells[i]='O';const s=minimax(cells,false);cells[i]='';
+if(s>best){best=s;moves=[i]}else if(s===best)moves.push(i)}return moves[Math.floor(Math.random()*moves.length)]}
+function cpuMove(){
+const open=empty(cells);if(!open.length)return;
+let move;
+if(level==='easy')move=open[Math.floor(Math.random()*open.length)];
+else if(level==='medium'&&Math.random()<.45)move=open[Math.floor(Math.random()*open.length)];
+else move=bestMove();
+play(move);
+}
+function drawLine(w){
+const centers=[[63,63],[190,63],[317,63],[63,190],[190,190],[317,190],[63,317],[190,317],[317,317]];
+const a=centers[w[0]],b=centers[w[2]];
+line.innerHTML='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>';
+}
+function render(winCells=[]){
+board.innerHTML='';
+cells.forEach((c,i)=>{const b=document.createElement('button');
+b.className='cell '+(c?c.toLowerCase():'')+(winCells.includes(i)?' win':'');
+b.textContent=c;b.onclick=()=>human(i);board.appendChild(b)});
+document.getElementById('sx').textContent=score.X;
+document.getElementById('so').textContent=score.O;
+document.getElementById('sd').textContent=score.D;
+}
+function finish(r){
+over=true;
+if(r.who==='D'){score.D++;status.textContent="It's a draw";render()}
+else{score[r.who]++;drawLine(r.w);render(r.w);
+status.textContent=mode==='cpu'?(r.who==='X'?'You win this round':'Computer wins this round'):(r.who+' wins this round')}
+}
+function play(i){
+cells[i]=turn;const r=winner(cells);
+if(r){finish(r);return}
+turn=turn==='X'?'O':'X';render();
+status.textContent=mode==='cpu'?(turn==='X'?'Your turn':'Computer is thinking…'):(turn+"'s turn");
+if(mode==='cpu'&&turn==='O')setTimeout(()=>{if(!over)cpuMove()},420);
+}
+function human(i){if(over||cells[i])return;if(mode==='cpu'&&turn!=='X')return;play(i)}
+function newRound(){
+cells=Array(9).fill('');over=false;line.innerHTML='';turn=starter;render();
+status.textContent=mode==='cpu'?(turn==='X'?'Your turn':'Computer starts'):(turn+' starts');
+if(mode==='cpu'&&turn==='O')setTimeout(()=>{if(!over)cpuMove()},500);
+}
+document.getElementById('next').onclick=()=>{starter=starter==='X'?'O':'X';newRound()};
+document.getElementById('reset').onclick=()=>{score={X:0,O:0,D:0};starter='X';newRound()};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-mode]').forEach(o=>o.classList.remove('active'));b.classList.add('active');
+mode=b.dataset.mode;document.getElementById('levels').style.display=mode==='cpu'?'flex':'none';
+score={X:0,O:0,D:0};starter='X';newRound()});
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('[data-level]').forEach(o=>o.classList.remove('active'));b.classList.add('active');
+level=b.dataset.level;score={X:0,O:0,D:0};starter='X';newRound()});
+newRound();
+</script></body></html>
